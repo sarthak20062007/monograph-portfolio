@@ -6,23 +6,30 @@
  * current public origin and mark Vercel preview hosts as noindex.
  */
 window.SITE_CONFIG = Object.freeze({
-  productionOrigin: ""
+  productionOrigin: "",
 });
 
 (function configureSeo() {
-  const configOrigin = String(window.SITE_CONFIG.productionOrigin || "").replace(/\/$/, "");
+  const configOrigin = String(
+    window.SITE_CONFIG.productionOrigin || "",
+  ).replace(/\/$/, "");
   const currentOrigin = window.location.origin;
   const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
   const isVercelPreview = /\.vercel\.app$/.test(window.location.hostname);
-  const previewHost = isVercelPreview &&
-    (!configOrigin || currentOrigin !== configOrigin);
+  const previewHost =
+    isVercelPreview && (!configOrigin || currentOrigin !== configOrigin);
 
   if (previewHost) {
-    document.querySelectorAll('meta[name="robots"], meta[name="googlebot"], meta[name="bingbot"]')
+    document
+      .querySelectorAll(
+        'meta[name="robots"], meta[name="googlebot"], meta[name="bingbot"]',
+      )
       .forEach((meta) => meta.setAttribute("content", "noindex, nofollow"));
   }
 
-  const origin = previewHost ? "" : (configOrigin || (!isLocal ? currentOrigin : ""));
+  const origin = previewHost
+    ? ""
+    : configOrigin || (!isLocal ? currentOrigin : "");
   if (!origin) return;
 
   const pageUrl = `${origin}/`;
@@ -33,11 +40,17 @@ window.SITE_CONFIG = Object.freeze({
   canonical?.setAttribute("href", pageUrl);
   alternate?.setAttribute("href", pageUrl);
 
-  document.querySelectorAll('meta[property="og:url"], meta[property="og:image"], meta[name="twitter:image"]').forEach((meta) => {
-    if (meta.getAttribute("property") === "og:url") meta.setAttribute("content", pageUrl);
-  });
+  document
+    .querySelectorAll(
+      'meta[property="og:url"], meta[property="og:image"], meta[name="twitter:image"]',
+    )
+    .forEach((meta) => {
+      if (meta.getAttribute("property") === "og:url")
+        meta.setAttribute("content", pageUrl);
+    });
 
-  const ogUrl = document.querySelector('meta[property="og:url"]') ||
+  const ogUrl =
+    document.querySelector('meta[property="og:url"]') ||
     document.createElement("meta");
   if (!ogUrl.parentNode) {
     ogUrl.setAttribute("property", "og:url");
@@ -45,24 +58,31 @@ window.SITE_CONFIG = Object.freeze({
   }
   ogUrl.setAttribute("content", pageUrl);
 
-  document.querySelectorAll('meta[property="og:image"], meta[name="twitter:image"]')
+  document
+    .querySelectorAll('meta[property="og:image"], meta[name="twitter:image"]')
     .forEach((meta) => meta.setAttribute("content", imageUrl));
 
-  document.querySelectorAll("#person-jsonld, #projects-jsonld").forEach((script) => {
-    const data = JSON.parse(script.textContent);
-    const rewrite = (value) => {
-      if (Array.isArray(value)) value.forEach(rewrite);
-      else if (value && typeof value === "object") {
-        Object.keys(value).forEach((key) => {
-          if (key === "url" && typeof value[key] === "string" &&
-              !/^https?:\/\//.test(value[key]) && value[key].startsWith("/")) {
-            value[key] = `${origin}${value[key]}`;
-          }
-          rewrite(value[key]);
-        });
-      }
-    };
-    rewrite(data);
-    script.textContent = JSON.stringify(data);
-  });
+  document
+    .querySelectorAll("#person-jsonld, #projects-jsonld")
+    .forEach((script) => {
+      const data = JSON.parse(script.textContent);
+      const rewrite = (value) => {
+        if (Array.isArray(value)) value.forEach(rewrite);
+        else if (value && typeof value === "object") {
+          Object.keys(value).forEach((key) => {
+            if (
+              key === "url" &&
+              typeof value[key] === "string" &&
+              !/^https?:\/\//.test(value[key]) &&
+              value[key].startsWith("/")
+            ) {
+              value[key] = `${origin}${value[key]}`;
+            }
+            rewrite(value[key]);
+          });
+        }
+      };
+      rewrite(data);
+      script.textContent = JSON.stringify(data);
+    });
 })();
