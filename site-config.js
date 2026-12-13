@@ -49,24 +49,20 @@ window.SITE_CONFIG = Object.freeze({
     .forEach((meta) => meta.setAttribute("content", imageUrl));
 
   document.querySelectorAll("#person-jsonld, #projects-jsonld").forEach((script) => {
-    try {
-      const data = JSON.parse(script.textContent);
-      const rewrite = (value) => {
-        if (Array.isArray(value)) value.forEach(rewrite);
-        else if (value && typeof value === "object") {
-          Object.keys(value).forEach((key) => {
-            if (key === "url" && typeof value[key] === "string" &&
-                !/^https?:\/\//.test(value[key]) && value[key].startsWith("/")) {
-              value[key] = `${origin}${value[key]}`;
-            }
-            rewrite(value[key]);
-          });
-        }
-      };
-      rewrite(data);
-      script.textContent = JSON.stringify(data);
-    } catch {
-      // Leave valid static JSON-LD unchanged if a future edit introduces invalid JSON.
-    }
+    const data = JSON.parse(script.textContent);
+    const rewrite = (value) => {
+      if (Array.isArray(value)) value.forEach(rewrite);
+      else if (value && typeof value === "object") {
+        Object.keys(value).forEach((key) => {
+          if (key === "url" && typeof value[key] === "string" &&
+              !/^https?:\/\//.test(value[key]) && value[key].startsWith("/")) {
+            value[key] = `${origin}${value[key]}`;
+          }
+          rewrite(value[key]);
+        });
+      }
+    };
+    rewrite(data);
+    script.textContent = JSON.stringify(data);
   });
 })();

@@ -70,3 +70,4 @@ html { overflow-x:hidden; }
 img, svg { max-width:100%; }
 dialog { overflow-y:auto; }
 .skip:focus-visible { left:10px; }
+.not-found { min-height:70vh; display:grid; place-content:center; text-align:center; }
