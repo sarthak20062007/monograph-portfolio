@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Disallow: /404.html
+
+# Add "Sitemap: https://YOUR-PRODUCTION-DOMAIN/sitemap.xml"
+# after productionOrigin is configured in site-config.js.
